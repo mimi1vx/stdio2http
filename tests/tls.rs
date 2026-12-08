@@ -207,10 +207,10 @@ impl TlsClient {
             roots.add(cert).expect("CA enters the root store");
         }
 
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
         let builder = rustls::ClientConfig::builder_with_provider(provider)
             .with_protocol_versions(rustls::ALL_VERSIONS)
-            .expect("ring provides TLS versions")
+            .expect("aws-lc-rs provides TLS versions")
             .with_root_certificates(roots);
 
         let mut config = if let Some((cert_pem, key_pem)) = &self.identity {

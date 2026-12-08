@@ -25,9 +25,9 @@ instant-acme = {
   version = "0.8",
   default-features = false,
   features = [
+    "aws-lc-rs",
     "hyper-rustls",
     "rcgen",
-    "ring",
   ],
   optional = true
 }
@@ -42,7 +42,7 @@ rmcp = {
     "transport-streamable-http-server-session",
   ]
 }
-rustls = { version = "0.23", features = ["ring"] }
+rustls = { version = "0.23", features = ["aws_lc_rs"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11"

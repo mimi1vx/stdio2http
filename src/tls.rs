@@ -234,7 +234,7 @@ pub fn load(cfg: &Config) -> Result<TlsMaterial, TlsError> {
 
 /// Explicit provider so startup never depends on a process-default install.
 fn crypto_provider() -> Arc<rustls::crypto::CryptoProvider> {
-    Arc::new(rustls::crypto::ring::default_provider())
+    Arc::new(rustls::crypto::aws_lc_rs::default_provider())
 }
 
 /// Pin the process-default provider for rustls pieces that resolve it
@@ -244,7 +244,7 @@ fn crypto_provider() -> Arc<rustls::crypto::CryptoProvider> {
 /// one. Idempotent: a default installed by another subsystem wins and still
 /// verifies correctly.
 fn ensure_default_provider() {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
 }
 
 /// Read a PEM input from file or inline string. `Ok(None)` means neither side

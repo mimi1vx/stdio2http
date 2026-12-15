@@ -109,7 +109,6 @@ pub fn fingerprint_sha256(der: &[u8]) -> String {
 /// Returns [`TlsError::BadClientCa`] when the bundle holds no parseable
 /// certificate, or [`TlsError::Verifier`] when the verifier cannot be built.
 pub fn client_verifier(ca_pem: &[u8]) -> Result<Arc<dyn ClientCertVerifier>, TlsError> {
-    ensure_default_provider();
     let certs = CertificateDer::pem_slice_iter(ca_pem)
         .collect::<Result<Vec<_>, _>>()
         .map_err(|_| TlsError::BadClientCa)?;
@@ -120,7 +119,7 @@ pub fn client_verifier(ca_pem: &[u8]) -> Result<Arc<dyn ClientCertVerifier>, Tls
     for cert in certs {
         store.add(cert).map_err(|_| TlsError::BadClientCa)?;
     }
-    let verifier = WebPkiClientVerifier::builder(Arc::new(store))
+    let verifier = WebPkiClientVerifier::builder_with_provider(Arc::new(store), crypto_provider())
         .build()
         .map_err(TlsError::Verifier)?;
     Ok(verifier)
@@ -144,7 +143,6 @@ pub fn build(
     key_pem: &[u8],
     ca_pem: Option<&[u8]>,
 ) -> Result<TlsMaterial, TlsError> {
-    ensure_default_provider();
     let certs = CertificateDer::pem_slice_iter(cert_pem)
         .collect::<Result<Vec<CertificateDer<'static>>, _>>()
         .map_err(|_| TlsError::BadCertificate)?;
@@ -235,16 +233,6 @@ pub fn load(cfg: &Config) -> Result<TlsMaterial, TlsError> {
 /// Explicit provider so startup never depends on a process-default install.
 fn crypto_provider() -> Arc<rustls::crypto::CryptoProvider> {
     Arc::new(rustls::crypto::aws_lc_rs::default_provider())
-}
-
-/// Pin the process-default provider for rustls pieces that resolve it
-/// implicitly (client-certificate verification). The server configs built here
-/// always carry [`crypto_provider`] explicitly; this only settles which
-/// provider implicit lookups use when feature unification enables more than
-/// one. Idempotent: a default installed by another subsystem wins and still
-/// verifies correctly.
-fn ensure_default_provider() {
-    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
 }
 
 /// Read a PEM input from file or inline string. `Ok(None)` means neither side
